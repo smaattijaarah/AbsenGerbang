@@ -41,14 +41,14 @@ class StorageService {
       ttsTemplatePulang: 'Terima kasih, {nama}, selamat jalan.',
       
       // Firebase
-      fbApiKey: '',
-      fbDatabaseUrl: '',
-      fbProjectId: '',
+      fbApiKey: 'AIzaSyDLcPCW7xXGfmA87CFesl6t4Xm0yWoED1Y',
+      fbDatabaseUrl: 'https://scanneratj-default-rtdb.asia-southeast1.firebasedatabase.app',
+      fbProjectId: 'scanneratj',
       fbRootPath: 'presensi_harian',
       
       // Google Sheets / Apps Script
-      gasUrl: 'https://script.google.com/macros/s/AKfycbxJBXtUYro80ZxGwSB68SCG9X9-ff2Bc8hye66_nCgQ8oPChm3v8Wmf7sdRJ0ELpg9Q/exec',
-      spreadsheetId: '1zLU7R4rz2w-qLfHEauvE8s6Q6wYouMe52DBuznkZK74',
+      gasUrl: 'https://script.google.com/macros/s/AKfycbyJ9Gr6wthsSugA5tAXddicoX3fPMqgOyc0r-Qf1Ed4qqjxz8ydlNHI2Tngng7668G1SA/exec',
+      spreadsheetId: '1yI2xlcES-0-lL_v70GD-P5f388waNsk7iELgAUJWAd0',
       sheetName: 'catatan_poin',
       syncInterval: 5
     };
