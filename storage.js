@@ -290,6 +290,15 @@ class StorageService {
       if (!res.spreadsheetId || res.spreadsheetId.trim() === '') {
         res.spreadsheetId = this.defaultSettings.spreadsheetId;
       }
+      if (!res.fbApiKey || res.fbApiKey.trim() === '') {
+        res.fbApiKey = this.defaultSettings.fbApiKey;
+      }
+      if (!res.fbDatabaseUrl || res.fbDatabaseUrl.trim() === '') {
+        res.fbDatabaseUrl = this.defaultSettings.fbDatabaseUrl;
+      }
+      if (!res.fbProjectId || res.fbProjectId.trim() === '') {
+        res.fbProjectId = this.defaultSettings.fbProjectId;
+      }
       if (!res.kategoriTanpaKartu || res.kategoriTanpaKartu === 'Tidak membawa ID Card') {
         res.kategoriTanpaKartu = 'Tidak Membawa ID Card/Kartu Pelajar';
       }
