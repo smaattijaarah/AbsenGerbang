@@ -12,7 +12,9 @@ class FirebaseService {
     this.currentListeningDate = null;
     this.statusListeners = [];
     this.recordListeners = [];
+    this.settingsListeners = [];
     this.activeRef = null;
+    this._settingsRef = null;
     this._connectionRef = null;
   }
 
@@ -37,6 +39,18 @@ class FirebaseService {
   notifyRecordReceived(record, meta) {
     this.recordListeners.forEach(fn => {
       try { fn(record, meta); } catch (e) { console.warn('Error in recordListener:', e); }
+    });
+  }
+
+  onSettingsReceived(cb) {
+    if (typeof cb === 'function') {
+      this.settingsListeners.push(cb);
+    }
+  }
+
+  notifySettingsReceived(settings) {
+    this.settingsListeners.forEach(fn => {
+      try { fn(settings); } catch (e) { console.warn('Error in settingsListener:', e); }
     });
   }
 
@@ -89,8 +103,9 @@ class FirebaseService {
         }
       });
 
-      // Langsung aktifkan realtime listener presensi hari ini
+      // Langsung aktifkan realtime listener presensi hari ini & pengaturan sistem
       this.startRealtimeListener();
+      this.startSettingsListener();
 
       return true;
     } catch (e) {
@@ -296,6 +311,59 @@ class FirebaseService {
       return true;
     } catch (e) {
       console.warn('Gagal menghapus record dari Firebase:', e);
+      return false;
+    }
+  }
+
+  /**
+   * Mengaktifkan Realtime Listener untuk pengaturan sistem (_system_config/settings)
+   * Agar perubahan Spreadsheet ID, GAS URL, jam masuk, poin, dll. langsung tersinkron ke semua perangkat.
+   */
+  startSettingsListener() {
+    if (!this.db) return false;
+    try {
+      if (this._settingsRef) {
+        this._settingsRef.off();
+      }
+      this._settingsRef = this.db.ref('_system_config/settings');
+      this._settingsRef.on('value', (snap) => {
+        const cloudSettings = snap.val();
+        if (!cloudSettings || typeof cloudSettings !== 'object') return;
+
+        if (window.storageService) {
+          const current = window.storageService.getSettings();
+          const toMerge = { ...cloudSettings };
+          // Jangan timpa kredensial Firebase lokal jika di cloud kosong
+          if (!toMerge.fbApiKey) toMerge.fbApiKey = current.fbApiKey;
+          if (!toMerge.fbDatabaseUrl) toMerge.fbDatabaseUrl = current.fbDatabaseUrl;
+          if (!toMerge.fbProjectId) toMerge.fbProjectId = current.fbProjectId;
+          delete toMerge.updatedAt;
+
+          const merged = window.storageService.saveSettings(toMerge);
+          this.notifySettingsReceived(merged);
+        }
+      });
+      return true;
+    } catch (e) {
+      console.warn('Gagal memasang listener pengaturan Firebase:', e);
+      return false;
+    }
+  }
+
+  /**
+   * Menyimpan pengaturan aplikasi ke Firebase agar semua perangkat lain otomatis ikut berubah
+   */
+  async saveSettings(settings) {
+    if (!this.db) {
+      const ok = this.init();
+      if (!ok) return false;
+    }
+    try {
+      const payload = { ...settings, updatedAt: Date.now() };
+      await this.db.ref('_system_config/settings').set(payload);
+      return true;
+    } catch (e) {
+      console.warn('Gagal menyimpan pengaturan ke Firebase:', e);
       return false;
     }
   }
