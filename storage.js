@@ -284,12 +284,9 @@ class StorageService {
       if (!raw) return { ...this.defaultSettings };
       const parsed = JSON.parse(raw);
       const res = { ...this.defaultSettings, ...parsed };
-      if (!res.gasUrl || res.gasUrl.trim() === '') {
-        res.gasUrl = this.defaultSettings.gasUrl;
-      }
-      if (!res.spreadsheetId || res.spreadsheetId.trim() === '') {
-        res.spreadsheetId = this.defaultSettings.spreadsheetId;
-      }
+      // Permanenkan URL GAS & Spreadsheet ID terbaru agar tidak tertimpa cache browser lama
+      res.gasUrl = this.defaultSettings.gasUrl;
+      res.spreadsheetId = this.defaultSettings.spreadsheetId;
       if (!res.fbApiKey || res.fbApiKey.trim() === '') {
         res.fbApiKey = this.defaultSettings.fbApiKey;
       }
