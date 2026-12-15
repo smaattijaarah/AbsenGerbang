@@ -190,7 +190,7 @@ class SyncService {
         let getTimeoutId = null;
         if (typeof AbortController !== 'undefined') {
           const controller = new AbortController();
-          getTimeoutId = setTimeout(() => controller.abort(), 12000);
+          getTimeoutId = setTimeout(() => controller.abort(), 25000);
           getSignal = controller.signal;
         }
 
@@ -229,7 +229,7 @@ class SyncService {
       let postTimeoutId = null;
       if (typeof AbortController !== 'undefined') {
         const controller = new AbortController();
-        postTimeoutId = setTimeout(() => controller.abort(), 15000);
+        postTimeoutId = setTimeout(() => controller.abort(), 25000);
         postSignal = controller.signal;
       }
 
