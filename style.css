@@ -428,6 +428,10 @@ body {
   min-width: 140px;
 }
 
+.mode-pill-btn > * {
+  pointer-events: none;
+}
+
 .mode-pill-btn .pill-icon {
   font-size: 1.25rem;
   line-height: 1;
