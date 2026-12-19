@@ -324,6 +324,20 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   };
 
+  window.closeSettingsAction = function() {
+    if (settingsModal) settingsModal.classList.add('hidden');
+  };
+
+  window.switchSettingTab = function(btnEl) {
+    if (!btnEl || !btnEl.dataset) return;
+    const allTabs = document.querySelectorAll('.setting-tab-btn');
+    allTabs.forEach(tab => tab.classList.remove('active'));
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    btnEl.classList.add('active');
+    const pane = document.getElementById(btnEl.dataset.tab);
+    if (pane) pane.classList.add('active');
+  };
+
   // --- 5. Render Attendance List ---
   function renderAttendanceUI(filterQuery = '') {
     const records = window.storageService.getTodayRecords();
