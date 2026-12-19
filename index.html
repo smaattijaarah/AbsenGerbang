@@ -21,7 +21,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
 
-  <link rel="stylesheet" href="./style.css?v=3.16">
+  <link rel="stylesheet" href="./style.css?v=3.17">
 </head>
 
 <body>
@@ -116,22 +116,22 @@
           <!-- SEGMENTED TOGGLE: CUKUP TULISAN MASUK & KELUAR (SIMETRIS DI TENGAH) -->
           <div class="mode-toggle-wrapper">
             <div class="mode-segmented-pill">
-              <button type="button" id="btnModeMasuk" class="mode-pill-btn active mode-masuk"
+              <button type="button" id="btnModeMasuk" onclick="window.setScanModeAction && window.setScanModeAction('masuk')" class="mode-pill-btn active mode-masuk"
                 title="Klik untuk Presensi Masuk">
                 <span class="pill-icon">🌅</span>
                 <span class="pill-label">Masuk</span>
               </button>
-              <button type="button" id="btnModePulang" class="mode-pill-btn mode-keluar"
+              <button type="button" id="btnModePulang" onclick="window.setScanModeAction && window.setScanModeAction('pulang')" class="mode-pill-btn mode-keluar"
                 title="Klik untuk Presensi Keluar">
                 <span class="pill-icon">🌇</span>
                 <span class="pill-label">Keluar</span>
               </button>
-              <button type="button" id="btnModeIzinKeluar" class="mode-pill-btn mode-izin-keluar"
+              <button type="button" id="btnModeIzinKeluar" onclick="window.setScanModeAction && window.setScanModeAction('izin_keluar')" class="mode-pill-btn mode-izin-keluar"
                 title="Klik untuk Catat Izin Keluar Sekolah Sementara">
                 <span class="pill-icon">🚪</span>
                 <span class="pill-label">Izin Keluar</span>
               </button>
-              <button type="button" id="btnModeIzinMasuk" class="mode-pill-btn mode-izin-masuk"
+              <button type="button" id="btnModeIzinMasuk" onclick="window.setScanModeAction && window.setScanModeAction('izin_masuk')" class="mode-pill-btn mode-izin-masuk"
                 title="Klik untuk Catat Izin Masuk / Kembali ke Sekolah">
                 <span class="pill-icon">🔙</span>
                 <span class="pill-label">Izin Masuk</span>
@@ -801,13 +801,13 @@
   <!-- Notification Toast Container -->
   <div id="toastContainer" class="toast-container"></div>
 
-  <!-- Scripts (v3.16 - Fix Sound & Settings Button Click) -->
-  <script src="./audio.js?v=3.16"></script>
-  <script src="./storage.js?v=3.16"></script>
-  <script src="./firebase-service.js?v=3.16"></script>
-  <script src="./sync-service.js?v=3.16"></script>
-  <script src="./scanner.js?v=3.16"></script>
-  <script src="./app.js?v=3.16"></script>
+  <!-- Scripts (v3.17 - Direct Onclick Mode Buttons & Fixes) -->
+  <script src="./audio.js?v=3.17"></script>
+  <script src="./storage.js?v=3.17"></script>
+  <script src="./firebase-service.js?v=3.17"></script>
+  <script src="./sync-service.js?v=3.17"></script>
+  <script src="./scanner.js?v=3.17"></script>
+  <script src="./app.js?v=3.17"></script>
 </body>
 
 </html>
