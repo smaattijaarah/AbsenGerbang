@@ -41,9 +41,9 @@ class StorageService {
       ttsTemplatePulang: 'Terima kasih, {nama}, selamat jalan.',
       
       // Firebase
-      fbApiKey: '',
-      fbDatabaseUrl: '',
-      fbProjectId: '',
+      fbApiKey: 'AIzaSyDLcPCW7xXGfmA87CFesl6t4Xm0yWoED1Y',
+      fbDatabaseUrl: 'https://scanneratj-default-rtdb.asia-southeast1.firebasedatabase.app',
+      fbProjectId: 'scanneratj',
       fbRootPath: 'presensi_harian',
       
       // Google Sheets / Apps Script
@@ -73,7 +73,7 @@ class StorageService {
 
   getScanMode() {
     const saved = sessionStorage.getItem('fast_scanner_active_mode');
-    if (saved === 'masuk' || saved === 'pulang') return saved;
+    if (saved === 'masuk' || saved === 'pulang' || saved === 'izin_keluar' || saved === 'izin_masuk') return saved;
     const s = this.getSettings();
     const d = new Date();
     const curHM = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
@@ -82,7 +82,7 @@ class StorageService {
   }
 
   saveScanMode(mode) {
-    if (mode === 'masuk' || mode === 'pulang') {
+    if (mode === 'masuk' || mode === 'pulang' || mode === 'izin_keluar' || mode === 'izin_masuk') {
       sessionStorage.setItem('fast_scanner_active_mode', mode);
     }
   }
@@ -287,6 +287,15 @@ class StorageService {
       // Permanenkan URL GAS & Spreadsheet ID terbaru agar tidak tertimpa cache browser lama
       res.gasUrl = this.defaultSettings.gasUrl;
       res.spreadsheetId = this.defaultSettings.spreadsheetId;
+      if (!res.fbApiKey || res.fbApiKey.trim() === '') {
+        res.fbApiKey = this.defaultSettings.fbApiKey;
+      }
+      if (!res.fbDatabaseUrl || res.fbDatabaseUrl.trim() === '') {
+        res.fbDatabaseUrl = this.defaultSettings.fbDatabaseUrl;
+      }
+      if (!res.fbProjectId || res.fbProjectId.trim() === '') {
+        res.fbProjectId = this.defaultSettings.fbProjectId;
+      }
       if (!res.kategoriTanpaKartu || res.kategoriTanpaKartu === 'Tidak membawa ID Card') {
         res.kategoriTanpaKartu = 'Tidak Membawa ID Card/Kartu Pelajar';
       }
@@ -362,10 +371,11 @@ class StorageService {
    * Mendukung sinkronisasi real-time 2 arah antara akun Petugas & Admin.
    * Mencegah siswa absen ganda di akun/perangkat berbeda.
    */
-  mergeTodayRecords(incomingRecords) {
+  mergeTodayRecords(incomingRecords, options = {}) {
     if (!Array.isArray(incomingRecords) || incomingRecords.length === 0) {
       return { addedCount: 0, totalCount: this.getTodayRecords().length };
     }
+    const isFromFirebase = options && options.source === 'firebase';
 
     const currentRecords = this.getTodayRecords();
     let addedCount = 0;
@@ -374,6 +384,14 @@ class StorageService {
     // Helper key generator (NISN tanpa 0 di depan + mode)
     const makeKey = (r) => {
       const cleanNisn = String(r.nisn || '').replace(/^'+/, '').trim().replace(/^0+/, '');
+      if (r.mode === 'izin_keluar' || r.status === 'Izin Keluar') {
+        const hhmm = String(r.time || '').slice(0, 5);
+        return `${cleanNisn}_izin_keluar_${hhmm}`;
+      }
+      if (r.mode === 'izin_masuk' || r.status === 'Izin Masuk') {
+        const hhmm = String(r.time || '').slice(0, 5);
+        return `${cleanNisn}_izin_masuk_${hhmm}`;
+      }
       const mode = (r.mode === 'pulang' || r.type === 'Pulang' || r.status === 'Pulang') ? 'pulang' : 'masuk';
       return `${cleanNisn}_${mode}`;
     };
@@ -394,8 +412,9 @@ class StorageService {
 
       if (localMap.has(key)) {
         const existing = localMap.get(key).record;
-        // Tandai sudah tersinkron jika sebelumnya pending
-        if (!existing.syncedToGas) {
+        // Tandai sudah tersinkron ke GAS HANYA jika berasal dari Google Sheets,
+        // atau jika record di Firebase memang sudah berstatus syncedToGas === true.
+        if (!existing.syncedToGas && (!isFromFirebase || cloudRec.syncedToGas === true)) {
           existing.syncedToGas = true;
           changed = true;
         }
@@ -453,7 +472,9 @@ class StorageService {
       } else {
         // Data presensi berasal dari akun/perangkat lain (misal Petugas absen, ditarik ke Admin)
         const cleanNisn = String(cloudRec.nisn || '').replace(/^'+/, '').trim();
-        const mode = (cloudRec.mode === 'pulang' || cloudRec.type === 'Pulang' || cloudRec.status === 'Pulang') ? 'pulang' : 'masuk';
+        const isIzinKeluar = (cloudRec.mode === 'izin_keluar' || cloudRec.status === 'Izin Keluar');
+        const isIzinMasuk = (cloudRec.mode === 'izin_masuk' || cloudRec.status === 'Izin Masuk');
+        const mode = isIzinKeluar ? 'izin_keluar' : (isIzinMasuk ? 'izin_masuk' : ((cloudRec.mode === 'pulang' || cloudRec.type === 'Pulang' || cloudRec.status === 'Pulang') ? 'pulang' : 'masuk'));
         const cloudKetLower = String(cloudRec.keterangan || '').toLowerCase();
         const cloudKetPoinLower = String(cloudRec.keteranganPoin || '').toLowerCase();
         const isTidakScan = (
@@ -474,7 +495,7 @@ class StorageService {
           cloudKetPoinLower.indexOf('alpa') !== -1
         );
         const isPulang = (mode === 'pulang');
-        const isLate = !isTidakScan && !isPulang && (
+        const isLate = !isTidakScan && !isPulang && !isIzinKeluar && !isIzinMasuk && (
           cloudRec.status === 'Terlambat' ||
           cloudKetLower.indexOf('terlambat') !== -1 ||
           cloudKetLower.indexOf('kesiangan') !== -1 ||
@@ -487,7 +508,17 @@ class StorageService {
         let recPoints = 0;
         let recTime = cloudRec.time || '07:00:00';
 
-        if (isPulang) {
+        if (isIzinKeluar) {
+          recStatus = 'Izin Keluar';
+          recType = 'Izin';
+          recKet = cloudRec.keterangan || 'Izin Keluar Sekolah';
+          recPoints = 0;
+        } else if (isIzinMasuk) {
+          recStatus = 'Izin Masuk';
+          recType = 'Izin';
+          recKet = cloudRec.keterangan || 'Izin Masuk / Kembali';
+          recPoints = 0;
+        } else if (isPulang) {
           recStatus = 'Pulang';
           recType = 'Pulang';
           recKet = cloudRec.keterangan || 'Presensi Pulang Sekolah';
@@ -527,9 +558,9 @@ class StorageService {
           guardName: cloudRec.guardName || cloudRec.guardUsername || 'petugas',
           guardUsername: cloudRec.guardUsername || 'petugas',
           waktuInput: cloudRec.waktuInput || `${cloudRec.date || this.getTodayString()} ${cloudRec.time || '07:00:00'}`,
-          syncedToGas: true,
+          syncedToGas: isFromFirebase ? !!cloudRec.syncedToGas : true,
           syncedToFirebase: true,
-          source: cloudRec.source || 'gas_sync'
+          source: cloudRec.source || (isFromFirebase ? 'firebase_sync' : 'gas_sync')
         };
 
         currentRecords.push(newLocalRecord);
