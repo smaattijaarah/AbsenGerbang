@@ -1417,21 +1417,25 @@ document.addEventListener('DOMContentLoaded', () => {
 
   window.firebaseService.onStatusChange(updateFirebaseUIStatus);
 
-  window.firebaseService.onRecordReceived((record, meta) => {
-    // Re-render daftar presensi hari ini
-    renderAttendanceUI(searchHistoryInput ? searchHistoryInput.value : '');
+  if (window.firebaseService && typeof window.firebaseService.onRecordReceived === 'function') {
+    window.firebaseService.onRecordReceived((record, meta) => {
+      // Re-render daftar presensi hari ini
+      renderAttendanceUI(searchHistoryInput ? searchHistoryInput.value : '');
 
-    // Jika scan baru masuk dari akun/perangkat lain secara live, tampilkan toast info
-    if (meta && meta.isNew && record) {
-      const modeText = record.mode === 'pulang' ? 'Presensi Pulang' : 'Presensi Hadir';
-      const guardTxt = record.guardName ? ` (via ${record.guardName})` : '';
-      showToast(`⚡ ${modeText}: ${record.name || record.nisn} (${record.class || 'Umum'})${guardTxt}`, 'info');
-    }
-  });
+      // Jika scan baru masuk dari akun/perangkat lain secara live, tampilkan toast info
+      if (meta && meta.isNew && record) {
+        const modeText = record.mode === 'pulang' ? 'Presensi Pulang' : 'Presensi Hadir';
+        const guardTxt = record.guardName ? ` (via ${record.guardName})` : '';
+        showToast(`⚡ ${modeText}: ${record.name || record.nisn} (${record.class || 'Umum'})${guardTxt}`, 'info');
+      }
+    });
+  }
 
-  window.firebaseService.onSettingsReceived(() => {
-    applySettingsUI();
-  });
+  if (window.firebaseService && typeof window.firebaseService.onSettingsReceived === 'function') {
+    window.firebaseService.onSettingsReceived(() => {
+      applySettingsUI();
+    });
+  }
 
   if (headerFirebaseStatus) {
     headerFirebaseStatus.addEventListener('click', () => {
@@ -1894,9 +1898,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     window.storageService.saveSettings(newSettings);
     applySettingsUI();
-    window.firebaseService.init();
-    if (window.firebaseService.isConfigured()) {
-      window.firebaseService.saveSettings(newSettings);
+    if (window.firebaseService) {
+      window.firebaseService.init();
+      const fbConfigured = typeof window.firebaseService.isConfigured === 'function'
+        ? window.firebaseService.isConfigured()
+        : !!(newSettings.fbApiKey && newSettings.fbDatabaseUrl);
+      if (fbConfigured && typeof window.firebaseService.saveSettings === 'function') {
+        window.firebaseService.saveSettings(newSettings);
+      }
     }
     window.syncService.startAutoSync();
 
