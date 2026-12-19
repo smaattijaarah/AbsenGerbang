@@ -17,8 +17,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const liveDateEl = document.getElementById('liveDate');
   const liveDateMobileEl = document.getElementById('liveDateMobile');
   const headerSyncStatus = document.getElementById('headerSyncStatus');
-  const headerFirebaseStatus = document.getElementById('headerFirebaseStatus');
-  const fbSettingsStatusBadge = document.getElementById('fbSettingsStatusBadge');
   const pendingSyncCountEl = document.getElementById('pendingSyncCount');
   const btnSoundToggle = document.getElementById('btnSoundToggle');
   const soundStatusEmoji = document.getElementById('soundStatusEmoji');
@@ -51,67 +49,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const resultPointsAlert = document.getElementById('resultPointsAlert');
   const resultSpeed = document.getElementById('resultSpeed');
 
-  // Attendance List & Counters & Category Filter Badges
+  // Attendance List & Counters
   const countTotalEl = document.getElementById('countTotal');
   const countOnTimeEl = document.getElementById('countOnTime');
   const countLateEl = document.getElementById('countLate');
   const countWithoutCardEl = document.getElementById('countWithoutCard');
-  const filterBadgeOnTime = document.getElementById('filterBadgeOnTime');
-  const filterBadgeLate = document.getElementById('filterBadgeLate');
-  const filterBadgePulang = document.getElementById('filterBadgePulang');
-  const filterBadgeIzin = document.getElementById('filterBadgeIzin');
-  const filterBadgeWithoutCard = document.getElementById('filterBadgeWithoutCard');
-  const badgeTidakScan = document.getElementById('badgeTidakScan');
-  const activeFilterChip = document.getElementById('activeFilterChip');
-  const activeFilterLabel = document.getElementById('activeFilterLabel');
-  const activeFilterCount = document.getElementById('activeFilterCount');
-  const btnClearFilter = document.getElementById('btnClearFilter');
   const attendanceList = document.getElementById('attendanceList');
   const searchHistoryInput = document.getElementById('searchHistoryInput');
-
-  let currentCategoryFilter = 'all'; // 'all' | 'ontime' | 'late' | 'pulang' | 'without_card' | 'tidak_scan'
-
-  function checkRecordCategory(r) {
-    const ketLower = String(r.keterangan || '').toLowerCase();
-    const ketPoinLower = String(r.keteranganPoin || '').toLowerCase();
-    const isTidakScan = (
-      r.status === 'Tidak Scan' || 
-      r.status === 'Belum Scan' || 
-      r.status === 'Alpa' || 
-      r.status === 'Alpha' || 
-      r.status === 'Tidak Hadir' || 
-      r.keterangan === 'Tidak Scan' ||
-      ketLower.indexOf('tidak masuk') !== -1 ||
-      ketLower.indexOf('alpha') !== -1 ||
-      ketLower.indexOf('alpa') !== -1 ||
-      ketLower.indexOf('tanpa keterangan') !== -1 ||
-      ketLower.indexOf('tidak scan') !== -1 ||
-      ketLower.indexOf('belum scan') !== -1 ||
-      ketPoinLower.indexOf('tidak masuk') !== -1 ||
-      ketPoinLower.indexOf('alpha') !== -1 ||
-      ketPoinLower.indexOf('alpa') !== -1 ||
-      ketPoinLower.indexOf('tanpa keterangan') !== -1
-    );
-    const isIzin = !isTidakScan && (
-      r.mode === 'izin_keluar' ||
-      r.mode === 'izin_masuk' ||
-      r.status === 'Izin Keluar' ||
-      r.status === 'Izin Masuk' ||
-      r.type === 'Izin'
-    );
-    const isPulang = !isTidakScan && !isIzin && (r.status === 'Pulang' || r.type === 'Pulang');
-    const isLate = !isTidakScan && !isIzin && !isPulang && (
-      r.status === 'Terlambat' || 
-      r.status === 'Kesiangan' || 
-      ketLower.indexOf('terlambat') !== -1 || 
-      ketLower.indexOf('kesiangan') !== -1 ||
-      ketLower.indexOf('telat') !== -1
-    );
-    const isOntime = !isTidakScan && !isIzin && !isPulang && !isLate;
-    const isWithoutCard = !!r.withoutCard;
-
-    return { isTidakScan, isIzin, isPulang, isLate, isOntime, isWithoutCard };
-  }
 
   // 'Without Card' Modal Elements
   const btnOpenManualWithoutCard = document.getElementById('btnOpenManualWithoutCard');
@@ -299,12 +243,45 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 3500);
   }
 
-  // --- 4. Global Filter Bridge ---
-  window.setAttendanceCategoryFilter = function(cat) {
-    if (typeof handleFilterCategorySelect === 'function') {
-      handleFilterCategorySelect(cat);
+  // --- 4. Refresh Settings UI ---
+  function applySettingsUI() {
+    const settings = window.storageService.getSettings();
+    displayBatasJamEl.textContent = settings.jamMasuk || '07:00';
+    displayToleransiEl.textContent = settings.jamToleransi || '07:15';
+    displayPoinEl.textContent = settings.poinPelanggaran || 5;
+    displayPoinTanpaKartuEl.textContent = settings.poinTanpaKartu || 5;
+
+    // Fill settings modal
+    document.getElementById('cfgJamMasuk').value = settings.jamMasuk || '07:00';
+    document.getElementById('cfgJamToleransi').value = settings.jamToleransi || '07:15';
+    document.getElementById('cfgPoinPelanggaran').value = settings.poinPelanggaran || 5;
+    document.getElementById('cfgPoinTanpaKartu').value = settings.poinTanpaKartu || 5;
+    document.getElementById('cfgCooldownScan').value = settings.cooldownMinutes || 30;
+
+    const cfgGuardPinEl = document.getElementById('cfgGuardPin');
+    if (cfgGuardPinEl) cfgGuardPinEl.value = settings.guardPin || '1234';
+    const cfgDefaultGuardNameEl = document.getElementById('cfgDefaultGuardName');
+    if (cfgDefaultGuardNameEl) cfgDefaultGuardNameEl.value = settings.defaultGuardName || 'Penjaga Sekolah';
+    renderUserTableUI();
+
+    document.getElementById('cfgGasUrl').value = settings.gasUrl || '';
+    document.getElementById('cfgSpreadsheetId').value = settings.spreadsheetId || '';
+    document.getElementById('cfgSheetName').value = settings.sheetName || 'catatan_poin';
+
+    document.getElementById('cfgFbApiKey').value = settings.fbApiKey || '';
+    document.getElementById('cfgFbDatabaseUrl').value = settings.fbDatabaseUrl || '';
+    document.getElementById('cfgFbProjectId').value = settings.fbProjectId || '';
+
+    // Master student count
+    const master = window.storageService.getMasterStudents();
+    masterCountEl.textContent = Object.keys(master).length;
+
+    // Sound
+    if (window.soundEngine) {
+      window.soundEngine.enabled = settings.soundEnabled !== false;
+      soundStatusEmoji.textContent = window.soundEngine.enabled ? '🔊' : '🔇';
     }
-  };
+  }
 
   // --- 5. Render Attendance List ---
   function renderAttendanceUI(filterQuery = '') {
@@ -314,25 +291,48 @@ document.addEventListener('DOMContentLoaded', () => {
     let onTime = 0;
     let late = 0;
     let pulang = 0;
-    let izin = 0;
     let withoutCard = 0;
     let tidakScan = 0;
 
     records.forEach(r => {
-      const cat = checkRecordCategory(r);
-      if (cat.isWithoutCard) withoutCard++;
-      if (cat.isTidakScan) tidakScan++;
-      else if (cat.isIzin) izin++;
-      else if (cat.isPulang) pulang++;
-      else if (cat.isLate) late++;
+      const ketLower = String(r.keterangan || '').toLowerCase();
+      const ketPoinLower = String(r.keteranganPoin || '').toLowerCase();
+      const isTidakScanRec = (
+        r.status === 'Tidak Scan' || 
+        r.status === 'Belum Scan' || 
+        r.status === 'Alpa' || 
+        r.status === 'Alpha' || 
+        r.status === 'Tidak Hadir' || 
+        r.keterangan === 'Tidak Scan' ||
+        ketLower.indexOf('tidak masuk') !== -1 ||
+        ketLower.indexOf('alpha') !== -1 ||
+        ketLower.indexOf('alpa') !== -1 ||
+        ketLower.indexOf('tanpa keterangan') !== -1 ||
+        ketLower.indexOf('tidak scan') !== -1 ||
+        ketLower.indexOf('belum scan') !== -1 ||
+        ketPoinLower.indexOf('tidak masuk') !== -1 ||
+        ketPoinLower.indexOf('alpha') !== -1 ||
+        ketPoinLower.indexOf('alpa') !== -1 ||
+        ketPoinLower.indexOf('tanpa keterangan') !== -1
+      );
+      const isPulangRec = !isTidakScanRec && (r.status === 'Pulang' || r.type === 'Pulang');
+      const isLateRec = !isTidakScanRec && !isPulangRec && (
+        r.status === 'Terlambat' || 
+        r.status === 'Kesiangan' || 
+        ketLower.indexOf('terlambat') !== -1 || 
+        ketLower.indexOf('kesiangan') !== -1 ||
+        ketLower.indexOf('telat') !== -1
+      );
+
+      if (r.withoutCard) withoutCard++;
+      if (isTidakScanRec) tidakScan++;
+      else if (isPulangRec) pulang++;
+      else if (isLateRec) late++;
       else onTime++;
     });
 
     const countPulangEl = document.getElementById('countPulang');
     if (countPulangEl) countPulangEl.textContent = pulang;
-
-    const countIzinEl = document.getElementById('countIzin');
-    if (countIzinEl) countIzinEl.textContent = izin;
 
     const countTidakScanEl = document.getElementById('countTidakScan');
     const badgeTidakScan = document.getElementById('badgeTidakScan');
@@ -344,61 +344,10 @@ document.addEventListener('DOMContentLoaded', () => {
     countLateEl.textContent = late;
     countWithoutCardEl.textContent = withoutCard;
 
-    // Highlight tombol filter aktif
-    countTotalEl.classList.toggle('active', currentCategoryFilter === 'all');
-    if (filterBadgeOnTime) filterBadgeOnTime.classList.toggle('active', currentCategoryFilter === 'ontime');
-    if (filterBadgeLate) filterBadgeLate.classList.toggle('active', currentCategoryFilter === 'late');
-    if (filterBadgePulang) filterBadgePulang.classList.toggle('active', currentCategoryFilter === 'pulang');
-    if (filterBadgeIzin) filterBadgeIzin.classList.toggle('active', currentCategoryFilter === 'izin');
-    if (filterBadgeWithoutCard) filterBadgeWithoutCard.classList.toggle('active', currentCategoryFilter === 'without_card');
-    if (badgeTidakScan) badgeTidakScan.classList.toggle('active', currentCategoryFilter === 'tidak_scan');
-
-    // Filter berdasarkan Kategori Icon
     let filtered = records;
-    let categoryLabel = 'Semua Siswa';
-    let categoryCount = total;
-
-    if (currentCategoryFilter === 'ontime') {
-      filtered = filtered.filter(r => checkRecordCategory(r).isOntime);
-      categoryLabel = 'Tepat Waktu';
-      categoryCount = onTime;
-    } else if (currentCategoryFilter === 'late') {
-      filtered = filtered.filter(r => checkRecordCategory(r).isLate);
-      categoryLabel = 'Terlambat';
-      categoryCount = late;
-    } else if (currentCategoryFilter === 'pulang') {
-      filtered = filtered.filter(r => checkRecordCategory(r).isPulang);
-      categoryLabel = 'Siswa Pulang';
-      categoryCount = pulang;
-    } else if (currentCategoryFilter === 'izin') {
-      filtered = filtered.filter(r => checkRecordCategory(r).isIzin);
-      categoryLabel = 'Izin Keluar / Masuk';
-      categoryCount = izin;
-    } else if (currentCategoryFilter === 'without_card') {
-      filtered = filtered.filter(r => checkRecordCategory(r).isWithoutCard);
-      categoryLabel = 'Tanpa Kartu';
-      categoryCount = withoutCard;
-    } else if (currentCategoryFilter === 'tidak_scan') {
-      filtered = filtered.filter(r => checkRecordCategory(r).isTidakScan);
-      categoryLabel = 'Tidak Scan';
-      categoryCount = tidakScan;
-    }
-
-    // Tampilkan / sembunyikan bar indikator filter aktif
-    if (activeFilterChip && activeFilterLabel && activeFilterCount) {
-      if (currentCategoryFilter !== 'all') {
-        activeFilterChip.classList.remove('hidden');
-        activeFilterLabel.textContent = categoryLabel;
-        activeFilterCount.textContent = categoryCount;
-      } else {
-        activeFilterChip.classList.add('hidden');
-      }
-    }
-
-    // Filter tambahan berdasarkan teks pencarian
     if (filterQuery.trim()) {
       const q = filterQuery.toLowerCase();
-      filtered = filtered.filter(r => 
+      filtered = records.filter(r => 
         (r.nisn && r.nisn.toLowerCase().includes(q)) ||
         (r.name && r.name.toLowerCase().includes(q)) ||
         (r.class && r.class.toLowerCase().includes(q))
@@ -406,39 +355,45 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (filtered.length === 0) {
-      let emptyMsg = 'Belum ada siswa yang hadir hari ini.';
-      if (filterQuery) {
-        emptyMsg = `Tidak ada siswa yang cocok dengan pencarian "${filterQuery}".`;
-      } else if (currentCategoryFilter === 'ontime') {
-        emptyMsg = 'Belum ada siswa dalam kategori Tepat Waktu.';
-      } else if (currentCategoryFilter === 'late') {
-        emptyMsg = 'Alhamdulillah, tidak ada siswa yang terlambat hari ini.';
-      } else if (currentCategoryFilter === 'pulang') {
-        emptyMsg = 'Belum ada siswa yang presensi pulang hari ini.';
-      } else if (currentCategoryFilter === 'izin') {
-        emptyMsg = 'Belum ada siswa yang tercatat izin keluar/masuk hari ini.';
-      } else if (currentCategoryFilter === 'without_card') {
-        emptyMsg = 'Tidak ada siswa yang tercatat tanpa kartu hari ini.';
-      } else if (currentCategoryFilter === 'tidak_scan') {
-        emptyMsg = 'Tidak ada siswa dengan status tidak scan hari ini.';
-      }
-
       attendanceList.innerHTML = `
         <li class="empty-notice">
           <span class="empty-emoji">📋</span>
-          <p>${emptyMsg}</p>
-          <small>${currentCategoryFilter !== 'all' ? 'Klik badge atau tombol "Tampilkan Semua" untuk melihat semua siswa.' : 'Scan kartu atau catat manual untuk memulai.'}</small>
+          <p>${filterQuery ? 'Tidak ada siswa yang cocok dengan pencarian.' : 'Belum ada siswa yang hadir hari ini.'}</p>
+          <small>Scan kartu atau catat manual untuk memulai.</small>
         </li>
       `;
       return;
     }
 
     attendanceList.innerHTML = filtered.map(r => {
-      const cat = checkRecordCategory(r);
-      const isTidakScan = cat.isTidakScan;
-      const isIzin = cat.isIzin;
-      const isPulang = cat.isPulang;
-      const isLate = cat.isLate;
+      const ketLower = String(r.keterangan || '').toLowerCase();
+      const ketPoinLower = String(r.keteranganPoin || '').toLowerCase();
+      const isTidakScan = (
+        r.status === 'Tidak Scan' || 
+        r.status === 'Belum Scan' || 
+        r.status === 'Alpa' || 
+        r.status === 'Alpha' || 
+        r.status === 'Tidak Hadir' || 
+        r.keterangan === 'Tidak Scan' ||
+        ketLower.indexOf('tidak masuk') !== -1 ||
+        ketLower.indexOf('alpha') !== -1 ||
+        ketLower.indexOf('alpa') !== -1 ||
+        ketLower.indexOf('tanpa keterangan') !== -1 ||
+        ketLower.indexOf('tidak scan') !== -1 ||
+        ketLower.indexOf('belum scan') !== -1 ||
+        ketPoinLower.indexOf('tidak masuk') !== -1 ||
+        ketPoinLower.indexOf('alpha') !== -1 ||
+        ketPoinLower.indexOf('alpa') !== -1 ||
+        ketPoinLower.indexOf('tanpa keterangan') !== -1
+      );
+      const isPulang = !isTidakScan && (r.status === 'Pulang' || r.type === 'Pulang');
+      const isLate = !isTidakScan && !isPulang && (
+        r.status === 'Terlambat' || 
+        r.status === 'Kesiangan' ||
+        ketLower.indexOf('terlambat') !== -1 ||
+        ketLower.indexOf('kesiangan') !== -1 ||
+        ketLower.indexOf('telat') !== -1
+      );
       const initial = (r.name || 'S').charAt(0).toUpperCase();
 
       let badges = '';
@@ -447,13 +402,6 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       if (isTidakScan) {
         badges += `<span class="tag-label tidak-scan" style="background: rgba(239, 68, 68, 0.16); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); padding: 1px 7px; border-radius: 5px; font-size: 0.76rem; font-weight: 700;">❌ Tidak Scan</span>`;
-      } else if (isIzin) {
-        const isIzinKeluarRec = (r.mode === 'izin_keluar' || r.status === 'Izin Keluar');
-        if (isIzinKeluarRec) {
-          badges += `<span class="tag-label izin-keluar" style="background: rgba(249, 115, 22, 0.18); color: #fb923c; border: 1px solid rgba(249, 115, 22, 0.4); padding: 1px 7px; border-radius: 5px; font-size: 0.76rem; font-weight: 700;">🚪 Izin Keluar</span>`;
-        } else {
-          badges += `<span class="tag-label izin-masuk" style="background: rgba(6, 182, 212, 0.18); color: #22d3ee; border: 1px solid rgba(6, 182, 212, 0.4); padding: 1px 7px; border-radius: 5px; font-size: 0.76rem; font-weight: 700;">🔙 Izin Masuk</span>`;
-        }
       } else if (isLate) {
         badges += `<span class="tag-label late">⏰ Terlambat (+${r.points || 1}p)</span>`;
       } else if (isPulang) {
@@ -504,11 +452,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 
-  // --- Presence Mode Switching (Masuk, Pulang, Izin Keluar, Izin Masuk) ---
+  // --- Presence Mode Switching (Masuk vs Pulang) ---
   const btnModeMasuk = document.getElementById('btnModeMasuk');
   const btnModePulang = document.getElementById('btnModePulang');
-  const btnModeIzinKeluar = document.getElementById('btnModeIzinKeluar');
-  const btnModeIzinMasuk = document.getElementById('btnModeIzinMasuk');
   const pillModeMasuk = document.getElementById('pillModeMasuk');
   const pillModePulang = document.getElementById('pillModePulang');
   const subModeMasuk = document.getElementById('subModeMasuk');
@@ -518,17 +464,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const mode = window.storageService.getScanMode();
     const s = window.storageService.getSettings();
 
-    if (btnModeMasuk) btnModeMasuk.classList.toggle('active', mode === 'masuk');
-    if (btnModePulang) btnModePulang.classList.toggle('active', mode === 'pulang');
-    if (btnModeIzinKeluar) btnModeIzinKeluar.classList.toggle('active', mode === 'izin_keluar');
-    if (btnModeIzinMasuk) btnModeIzinMasuk.classList.toggle('active', mode === 'izin_masuk');
-
-    if (mode === 'pulang') {
-      if (pillModeMasuk) { pillModeMasuk.className = 'mode-status-pill off'; pillModeMasuk.textContent = 'Non-Aktif'; }
-      if (pillModePulang) { pillModePulang.className = 'mode-status-pill on'; pillModePulang.textContent = 'Aktif (0 Poin)'; }
-    } else if (mode === 'masuk') {
-      if (pillModeMasuk) { pillModeMasuk.className = 'mode-status-pill on'; pillModeMasuk.textContent = 'Aktif'; }
-      if (pillModePulang) { pillModePulang.className = 'mode-status-pill off'; pillModePulang.textContent = 'Bebas Poin'; }
+    if (btnModeMasuk && btnModePulang) {
+      if (mode === 'pulang') {
+        btnModeMasuk.classList.remove('active');
+        btnModePulang.classList.add('active');
+        if (pillModeMasuk) { pillModeMasuk.className = 'mode-status-pill off'; pillModeMasuk.textContent = 'Non-Aktif'; }
+        if (pillModePulang) { pillModePulang.className = 'mode-status-pill on'; pillModePulang.textContent = 'Aktif (0 Poin)'; }
+      } else {
+        btnModeMasuk.classList.add('active');
+        btnModePulang.classList.remove('active');
+        if (pillModeMasuk) { pillModeMasuk.className = 'mode-status-pill on'; pillModeMasuk.textContent = 'Aktif'; }
+        if (pillModePulang) { pillModePulang.className = 'mode-status-pill off'; pillModePulang.textContent = 'Bebas Poin'; }
+      }
     }
 
     if (subModeMasuk) {
@@ -547,18 +494,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (statusDotPulse) {
           statusDotPulse.style.background = '#818cf8';
           statusDotPulse.style.boxShadow = '0 0 8px #818cf8';
-        }
-      } else if (mode === 'izin_keluar') {
-        scannerModeIndicatorText.textContent = 'Mode: Izin Keluar';
-        if (statusDotPulse) {
-          statusDotPulse.style.background = '#f97316';
-          statusDotPulse.style.boxShadow = '0 0 8px #f97316';
-        }
-      } else if (mode === 'izin_masuk') {
-        scannerModeIndicatorText.textContent = 'Mode: Izin Masuk';
-        if (statusDotPulse) {
-          statusDotPulse.style.background = '#06b6d4';
-          statusDotPulse.style.boxShadow = '0 0 8px #06b6d4';
         }
       } else {
         scannerModeIndicatorText.textContent = 'Mode: Masuk';
@@ -581,16 +516,6 @@ document.addEventListener('DOMContentLoaded', () => {
         rfItem2.innerHTML = `Tutup: <strong>${s.jamPulangSelesai || '18:00'}</strong>`;
         rfItem3.innerHTML = `Aturan Poin: <strong>0 Poin</strong>`;
         rfItem4.innerHTML = `Status: <strong style="color: #818cf8;">Bebas Sanksi</strong>`;
-      } else if (mode === 'izin_keluar') {
-        rfItem1.innerHTML = `Mode: <strong style="color: #fb923c;">Izin Keluar</strong>`;
-        rfItem2.innerHTML = `Sheet Tujuan: <strong>izin_siswa</strong>`;
-        rfItem3.innerHTML = `Pencatatan: <strong>Jam Keluar Otomatis</strong>`;
-        rfItem4.innerHTML = `Poin: <strong>0 Poin</strong>`;
-      } else if (mode === 'izin_masuk') {
-        rfItem1.innerHTML = `Mode: <strong style="color: #22d3ee;">Izin Masuk</strong>`;
-        rfItem2.innerHTML = `Sheet Tujuan: <strong>izin_siswa</strong>`;
-        rfItem3.innerHTML = `Pencatatan: <strong>Jam Kembali Otomatis</strong>`;
-        rfItem4.innerHTML = `Poin: <strong>0 Poin</strong>`;
       } else {
         rfItem1.innerHTML = `Buka Masuk: <strong>${s.jamMasukMulai || '06:00'}</strong>`;
         rfItem2.innerHTML = `Toleransi: <strong>${s.jamToleransi || '06:40'}</strong>`;
@@ -616,22 +541,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  if (btnModeIzinKeluar) {
-    btnModeIzinKeluar.addEventListener('click', () => {
-      window.storageService.saveScanMode('izin_keluar');
-      updateScanModeUI();
-      showToast('🚪 Mode aktif: Izin Keluar Sementara', 'info');
-    });
-  }
-
-  if (btnModeIzinMasuk) {
-    btnModeIzinMasuk.addEventListener('click', () => {
-      window.storageService.saveScanMode('izin_masuk');
-      updateScanModeUI();
-      showToast('🔙 Mode aktif: Izin Masuk / Kembali', 'info');
-    });
-  }
-
   function onCodeScanned(code, source = 'usb_hardware') {
     const startTime = performance.now();
     const cleanNisn = String(code || '').trim();
@@ -650,90 +559,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const guardUsername = guardSession ? (guardSession.username || guardSession.guardName) : 'admin1';
     const guardName = guardSession ? guardSession.guardName : 'Penjaga';
     const waktuInput = `${todayStr} ${currentTimeStr}`;
-
-    // ==========================================
-    // 0. VALIDASI & STATUS: MODE IZIN KELUAR / MASUK
-    // ==========================================
-    if (mode === 'izin_keluar' || mode === 'izin_masuk') {
-      const isIzinKeluarMode = (mode === 'izin_keluar');
-      const cleanNoZero = cleanNisn.replace(/^0+/, '');
-      const recentSameIzin = records.find(r => {
-        const rNisn = String(r.nisn || '').replace(/^'+/, '').trim();
-        const isSame = (rNisn === cleanNisn || (cleanNoZero && rNisn.replace(/^0+/, '') === cleanNoZero));
-        return isSame && r.mode === mode && (now.getTime() - (r.timestamp || 0)) < 15000;
-      });
-      if (recentSameIzin) {
-        window.soundEngine.playDuplicate();
-        showResultBanner({
-          nisn: cleanNisn,
-          name: studentInfo.name,
-          class: studentInfo.class,
-          status: 'Sudah Tercatat',
-          type: 'late',
-          withoutCard: false,
-          meta: `Baru saja dicatat pukul ${recentSameIzin.time}`,
-          pointsText: 'Tunggu beberapa detik sebelum scan ulang',
-          durationMs: Math.round(performance.now() - startTime)
-        });
-        return;
-      }
-
-      const izinStatus = isIzinKeluarMode ? 'Izin Keluar' : 'Izin Masuk';
-      const izinKet = isIzinKeluarMode
-        ? `Izin Keluar Sekolah pukul ${currentTimeStr}`
-        : `Izin Masuk / Kembali ke Sekolah pukul ${currentTimeStr}`;
-
-      const newRecord = {
-        id: `izin_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
-        nisn: cleanNisn,
-        name: studentInfo.name,
-        class: studentInfo.class,
-        timestamp: now.getTime(),
-        date: todayStr,
-        time: currentTimeStr,
-        mode: mode,
-        type: 'Izin',
-        status: izinStatus,
-        keterangan: izinKet,
-        withoutCard: false,
-        points: 0,
-        guardName: guardName,
-        guardUsername: guardUsername,
-        waktuInput: waktuInput,
-        syncedToGas: false,
-        syncedToFirebase: false,
-        source: source
-      };
-
-      window.storageService.addRecord(newRecord);
-      const execTimeMs = Math.round(performance.now() - startTime);
-
-      if (isIzinKeluarMode) {
-        window.soundEngine.playPulang();
-      } else {
-        window.soundEngine.playSuccess();
-      }
-      window.soundEngine.speakStudent(studentInfo.name, isIzinKeluarMode ? 'pulang' : 'ontime');
-
-      showResultBanner({
-        nisn: cleanNisn,
-        name: studentInfo.name,
-        class: studentInfo.class,
-        status: izinStatus,
-        type: isIzinKeluarMode ? 'pulang' : 'ontime',
-        withoutCard: false,
-        meta: `Kelas: ${studentInfo.class} • Pukul ${currentTimeStr}`,
-        pointsText: isIzinKeluarMode ? '🚪 Tercatat Izin Keluar (Sheet izin_siswa)' : '🔙 Tercatat Izin Masuk / Kembali (Sheet izin_siswa)',
-        durationMs: execTimeMs
-      });
-
-      renderAttendanceUI(searchHistoryInput.value);
-      window.firebaseService.saveScan(newRecord).then(ok => {
-        if (ok) window.storageService.updateRecordSyncStatus(newRecord.id, 'firebase', true);
-      });
-      window.syncService.syncPendingToGas();
-      return;
-    }
 
     // ==========================================
     // 1. VALIDASI JADWAL & STATUS: MODE PULANG
@@ -1246,21 +1071,7 @@ document.addEventListener('DOMContentLoaded', () => {
           ? `${settings.kategoriTerlambat || 'Terlambat hadir di sekolah lebih dari 10 menit.'}. ${settings.kategoriTanpaKartu || 'Tidak Membawa ID Card/Kartu Pelajar'}` 
           : (settings.kategoriTanpaKartu || 'Tidak Membawa ID Card/Kartu Pelajar'));
 
-    const activeScanMode = window.storageService.getScanMode();
-    const isIzinKeluar = (activeScanMode === 'izin_keluar');
-    const isIzinMasuk = (activeScanMode === 'izin_masuk');
-    const isIzin = isIzinKeluar || isIzinMasuk;
-
-    if (isIzin) {
-      statusText = isIzinKeluar ? 'Izin Keluar' : 'Izin Masuk';
-      tipe = 'Izin';
-      totalPoints = 0;
-      keterangan = `${statusText} (Tanpa Kartu) pukul ${currentTimeStr}`;
-      keteranganPoin = '';
-      if (isIzinKeluar) window.soundEngine.playPulang();
-      else window.soundEngine.playSuccess();
-      window.soundEngine.speakStudent(name, isIzinKeluar ? 'pulang' : 'ontime');
-    } else if (isPulang) {
+    if (isPulang) {
       statusText = 'Pulang';
       tipe = 'Pulang';
       totalPoints = 0;
@@ -1279,12 +1090,12 @@ document.addEventListener('DOMContentLoaded', () => {
       timestamp: now.getTime(),
       date: todayStr,
       time: currentTimeStr,
-      mode: isIzin ? activeScanMode : (isPulang ? 'pulang' : 'masuk'),
+      mode: isPulang ? 'pulang' : 'masuk',
       type: tipe,
       status: statusText,
-      statusAbsensi: isIzin ? statusText : (isPulang ? 'Pulang' : 'Hadir'),
-      isLate: isIzin ? false : isLate,
-      lateMinutes: isIzin ? 0 : lateMinutes,
+      statusAbsensi: isPulang ? 'Pulang' : 'Hadir',
+      isLate: isLate,
+      lateMinutes: lateMinutes,
       keterangan: keterangan,
       keteranganPoin: keteranganPoin,
       withoutCard: true,
@@ -1352,76 +1163,6 @@ document.addEventListener('DOMContentLoaded', () => {
   btnStopCamera.addEventListener('click', () => tabUsb.click());
 
   // --- 9. Sync & Firebase Listeners ---
-  function updateFirebaseUIStatus(status, text) {
-    if (fbSettingsStatusBadge) {
-      if (status === 'online') {
-        fbSettingsStatusBadge.textContent = 'Terhubung (Live)';
-        fbSettingsStatusBadge.style.color = '#34d399';
-      } else if (status === 'offline') {
-        fbSettingsStatusBadge.textContent = 'Terputus';
-        fbSettingsStatusBadge.style.color = '#f87171';
-      } else if (status === 'unconfigured') {
-        fbSettingsStatusBadge.textContent = 'Belum Dikonfigurasi';
-        fbSettingsStatusBadge.style.color = '#fbbf24';
-      } else {
-        fbSettingsStatusBadge.textContent = text || status;
-        fbSettingsStatusBadge.style.color = '#f87171';
-      }
-    }
-
-    if (headerFirebaseStatus) {
-      if (status === 'online') {
-        headerFirebaseStatus.classList.remove('hidden');
-        headerFirebaseStatus.className = 'status-indicator firebase-live';
-        headerFirebaseStatus.innerHTML = '⚡ <span class="sync-label">Firebase: Live</span>';
-        headerFirebaseStatus.title = 'Koneksi Realtime Database Aktif (Sinkronisasi kilat antar akun <0.1s)';
-      } else if (status === 'offline') {
-        headerFirebaseStatus.classList.remove('hidden');
-        headerFirebaseStatus.className = 'status-indicator offline';
-        headerFirebaseStatus.innerHTML = '⚡ <span class="sync-label">Firebase: Terputus</span>';
-        headerFirebaseStatus.title = 'Koneksi Firebase Terputus';
-      } else if (status === 'unconfigured') {
-        headerFirebaseStatus.classList.add('hidden');
-      } else {
-        headerFirebaseStatus.classList.remove('hidden');
-        headerFirebaseStatus.className = 'status-indicator offline';
-        headerFirebaseStatus.innerHTML = '⚡ <span class="sync-label">Firebase: Error</span>';
-      }
-    }
-  }
-
-  window.firebaseService.onStatusChange(updateFirebaseUIStatus);
-
-  window.firebaseService.onRecordReceived((record, meta) => {
-    // Re-render daftar presensi hari ini
-    renderAttendanceUI(searchHistoryInput ? searchHistoryInput.value : '');
-
-    // Jika scan baru masuk dari akun/perangkat lain secara live, tampilkan toast info
-    if (meta && meta.isNew && record) {
-      const modeText = record.mode === 'pulang' ? 'Presensi Pulang' : 'Presensi Hadir';
-      const guardTxt = record.guardName ? ` (via ${record.guardName})` : '';
-      showToast(`⚡ ${modeText}: ${record.name || record.nisn} (${record.class || 'Umum'})${guardTxt}`, 'info');
-    }
-  });
-
-  window.firebaseService.onSettingsReceived(() => {
-    applySettingsUI();
-  });
-
-  if (headerFirebaseStatus) {
-    headerFirebaseStatus.addEventListener('click', () => {
-      const isConfigured = window.firebaseService.isConfigured();
-      if (!isConfigured) {
-        showToast('Firebase belum dikonfigurasi. Atur di Pengaturan (⚙️) > Tab Firebase Cloud.', 'warning');
-      } else if (window.firebaseService.isConnected) {
-        showToast('⚡ Firebase Realtime Database aktif dan terhubung. Semua perangkat tersinkron instan!', 'success');
-      } else {
-        showToast('Mencoba menghubungkan ulang ke Firebase Realtime Database...', 'info');
-        window.firebaseService.init();
-      }
-    });
-  }
-
   window.firebaseService.init();
 
   async function triggerManualSync() {
@@ -1509,75 +1250,17 @@ document.addEventListener('DOMContentLoaded', () => {
   window.syncService.startAutoSync();
 
   // --- 10. Sound Toggle ---
-  window.toggleSoundAction = function() {
-    if (!window.soundEngine) return;
+  btnSoundToggle.addEventListener('click', () => {
     const isNowOn = window.soundEngine.toggleSound();
     window.storageService.saveSettings({ soundEnabled: isNowOn });
-    if (soundStatusEmoji) soundStatusEmoji.textContent = isNowOn ? '🔊' : '🔇';
+    soundStatusEmoji.textContent = isNowOn ? '🔊' : '🔇';
     showToast(isNowOn ? 'Suara scanner diaktifkan' : 'Suara scanner dimatikan', 'info');
-  };
+  });
 
   // Search History
   searchHistoryInput.addEventListener('input', (e) => {
     renderAttendanceUI(e.target.value);
   });
-
-  // Category Filter Click Handlers (Tepat Waktu, Terlambat, Pulang, Tanpa Kartu, Tidak Scan, Semua)
-  function handleFilterCategorySelect(cat) {
-    if (currentCategoryFilter === cat) {
-      currentCategoryFilter = 'all'; // Klik ulang kategori aktif akan membatalkan filter (tampilkan semua)
-    } else {
-      currentCategoryFilter = cat;
-    }
-    const query = searchHistoryInput ? searchHistoryInput.value : '';
-    renderAttendanceUI(query);
-
-    const labels = {
-      all: 'Semua Siswa',
-      ontime: 'Tepat Waktu',
-      late: 'Terlambat',
-      pulang: 'Siswa Pulang',
-      izin: 'Izin Keluar / Masuk',
-      without_card: 'Tanpa Kartu',
-      tidak_scan: 'Tidak Scan'
-    };
-    if (currentCategoryFilter !== 'all') {
-      showToast(`Filter: ${labels[currentCategoryFilter] || currentCategoryFilter}`, 'info');
-    } else {
-      showToast('Menampilkan semua siswa hadir', 'info');
-    }
-  }
-
-  // Pasang ke window agar onclick di HTML selalu terhubung
-  window.setAttendanceCategoryFilter = handleFilterCategorySelect;
-
-  if (countTotalEl) {
-    countTotalEl.addEventListener('click', () => {
-      currentCategoryFilter = 'all';
-      renderAttendanceUI(searchHistoryInput ? searchHistoryInput.value : '');
-    });
-  }
-  if (filterBadgeOnTime) {
-    filterBadgeOnTime.addEventListener('click', () => handleFilterCategorySelect('ontime'));
-  }
-  if (filterBadgeLate) {
-    filterBadgeLate.addEventListener('click', () => handleFilterCategorySelect('late'));
-  }
-  if (filterBadgePulang) {
-    filterBadgePulang.addEventListener('click', () => handleFilterCategorySelect('pulang'));
-  }
-  if (filterBadgeWithoutCard) {
-    filterBadgeWithoutCard.addEventListener('click', () => handleFilterCategorySelect('without_card'));
-  }
-  if (badgeTidakScan) {
-    badgeTidakScan.addEventListener('click', () => handleFilterCategorySelect('tidak_scan'));
-  }
-  if (btnClearFilter) {
-    btnClearFilter.addEventListener('click', () => {
-      currentCategoryFilter = 'all';
-      renderAttendanceUI(searchHistoryInput ? searchHistoryInput.value : '');
-    });
-  }
 
   // Settings Tabs & Modal
   const settingTabs = document.querySelectorAll('.setting-tab-btn');
@@ -1800,16 +1483,16 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  window.openSettingsAction = function() {
+  btnOpenSettings.addEventListener('click', () => {
     const session = window.storageService.getGuardSession();
     if (session && session.role === 'admin') {
       applySettingsUI();
-      if (settingsModal) settingsModal.classList.remove('hidden');
+      settingsModal.classList.remove('hidden');
     } else {
       showToast('Akses ditolak: Menu Pengaturan hanya tersedia untuk akun Administrator.', 'error');
     }
-  };
-  if (btnCloseSettings) btnCloseSettings.addEventListener('click', () => settingsModal.classList.add('hidden'));
+  });
+  btnCloseSettings.addEventListener('click', () => settingsModal.classList.add('hidden'));
 
   // Helper untuk membersihkan dan mengekstrak ID Spreadsheet dari URL atau teks
   function extractSpreadsheetId(input) {
@@ -1885,9 +1568,6 @@ document.addEventListener('DOMContentLoaded', () => {
     window.storageService.saveSettings(newSettings);
     applySettingsUI();
     window.firebaseService.init();
-    if (window.firebaseService.isConfigured()) {
-      window.firebaseService.saveSettings(newSettings);
-    }
     window.syncService.startAutoSync();
 
     if (!newSettings.gasUrl) {
@@ -2325,14 +2005,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
       const baseUrl = window.location.origin + window.location.pathname;
-      const params = new URLSearchParams();
-      if (s.gasUrl) params.set('gasUrl', s.gasUrl);
-      if (s.spreadsheetId) params.set('sheetId', s.spreadsheetId);
-      if (s.sheetName) params.set('sheetName', s.sheetName);
-      if (s.fbApiKey) params.set('fbKey', s.fbApiKey);
-      if (s.fbDatabaseUrl) params.set('fbDb', s.fbDatabaseUrl);
-      if (s.fbProjectId) params.set('fbProj', s.fbProjectId);
-      const shareUrl = `${baseUrl}?${params.toString()}`;
+      const shareUrl = `${baseUrl}?gasUrl=${encodeURIComponent(s.gasUrl)}&sheetId=${encodeURIComponent(s.spreadsheetId || '')}`;
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(shareUrl).then(() => {
           showToast('📋 Link siap pakai berhasil disalin ke clipboard! Buka link ini di browser/HP lain.', 'success');
@@ -2350,20 +2023,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const urlParams = new URLSearchParams(window.location.search);
     const paramGasUrl = urlParams.get('gasUrl');
     const paramSheetId = urlParams.get('sheetId');
-    const paramSheetName = urlParams.get('sheetName');
-    const paramFbKey = urlParams.get('fbKey');
-    const paramFbDb = urlParams.get('fbDb');
-    const paramFbProj = urlParams.get('fbProj');
-    const updates = {};
-    if (paramGasUrl) updates.gasUrl = decodeURIComponent(paramGasUrl).trim();
-    if (paramSheetId) updates.spreadsheetId = decodeURIComponent(paramSheetId).trim();
-    if (paramSheetName) updates.sheetName = decodeURIComponent(paramSheetName).trim();
-    if (paramFbKey) updates.fbApiKey = decodeURIComponent(paramFbKey).trim();
-    if (paramFbDb) updates.fbDatabaseUrl = decodeURIComponent(paramFbDb).trim();
-    if (paramFbProj) updates.fbProjectId = decodeURIComponent(paramFbProj).trim();
-    if (Object.keys(updates).length > 0) {
+    if (paramGasUrl) {
+      const updates = { gasUrl: decodeURIComponent(paramGasUrl).trim() };
+      if (paramSheetId) updates.spreadsheetId = decodeURIComponent(paramSheetId).trim();
       window.storageService.saveSettings(updates);
-      showToast('✓ Konfigurasi Cloud & Sheets berhasil diimpor otomatis dari Link!', 'success');
+      showToast('✓ Konfigurasi Google Sheets berhasil diimpor otomatis dari Link!', 'success');
     }
   } catch (_) {}
 
