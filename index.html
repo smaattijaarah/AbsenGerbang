@@ -378,16 +378,16 @@
             <p>Atur jam kehadiran, poin pelanggaran, PIN penjaga, dan integrasi spreadsheet</p>
           </div>
         </div>
-        <button id="btnCloseSettings" class="btn-close-modal">&times;</button>
+        <button type="button" id="btnCloseSettings" onclick="window.closeSettingsAction && window.closeSettingsAction()" class="btn-close-modal">&times;</button>
       </div>
 
       <div class="modal-box-body">
         <div class="settings-tabs-row">
-          <button class="setting-tab-btn active" data-tab="stRules">Jadwal & Aturan Poin</button>
-          <button class="setting-tab-btn" data-tab="stSecurity">Akun User & Admin</button>
-          <button class="setting-tab-btn" data-tab="stSheets">Google Sheets & GAS</button>
-          <button class="setting-tab-btn" data-tab="stFirebase">Firebase Cloud</button>
-          <button class="setting-tab-btn" data-tab="stMaster">Data Master Siswa</button>
+          <button type="button" class="setting-tab-btn active" data-tab="stRules" onclick="window.switchSettingTab && window.switchSettingTab(this)">Jadwal & Aturan Poin</button>
+          <button type="button" class="setting-tab-btn" data-tab="stSecurity" onclick="window.switchSettingTab && window.switchSettingTab(this)">Akun User & Admin</button>
+          <button type="button" class="setting-tab-btn" data-tab="stSheets" onclick="window.switchSettingTab && window.switchSettingTab(this)">Google Sheets & GAS</button>
+          <button type="button" class="setting-tab-btn" data-tab="stFirebase" onclick="window.switchSettingTab && window.switchSettingTab(this)">Firebase Cloud</button>
+          <button type="button" class="setting-tab-btn" data-tab="stMaster" onclick="window.switchSettingTab && window.switchSettingTab(this)">Data Master Siswa</button>
         </div>
 
         <!-- Tab 1: Jadwal & Poin -->
@@ -801,13 +801,13 @@
   <!-- Notification Toast Container -->
   <div id="toastContainer" class="toast-container"></div>
 
-  <!-- Scripts (v3.18 - Early Global Bridges for Sound & Settings) -->
-  <script src="./audio.js?v=3.18"></script>
-  <script src="./storage.js?v=3.18"></script>
-  <script src="./firebase-service.js?v=3.18"></script>
-  <script src="./sync-service.js?v=3.18"></script>
-  <script src="./scanner.js?v=3.18"></script>
-  <script src="./app.js?v=3.18"></script>
+  <!-- Scripts (v3.19 - Direct Onclick Settings Tabs & Close Button) -->
+  <script src="./audio.js?v=3.19"></script>
+  <script src="./storage.js?v=3.19"></script>
+  <script src="./firebase-service.js?v=3.19"></script>
+  <script src="./sync-service.js?v=3.19"></script>
+  <script src="./scanner.js?v=3.19"></script>
+  <script src="./app.js?v=3.19"></script>
 </body>
 
 </html>
