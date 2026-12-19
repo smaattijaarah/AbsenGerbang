@@ -41,9 +41,9 @@ class StorageService {
       ttsTemplatePulang: 'Terima kasih, {nama}, selamat jalan.',
       
       // Firebase
-      fbApiKey: 'AIzaSyDLcPCW7xXGfmA87CFesl6t4Xm0yWoED1Y',
-      fbDatabaseUrl: 'https://scanneratj-default-rtdb.asia-southeast1.firebasedatabase.app',
-      fbProjectId: 'scanneratj',
+      fbApiKey: '',
+      fbDatabaseUrl: '',
+      fbProjectId: '',
       fbRootPath: 'presensi_harian',
       
       // Google Sheets / Apps Script
@@ -287,15 +287,6 @@ class StorageService {
       // Permanenkan URL GAS & Spreadsheet ID terbaru agar tidak tertimpa cache browser lama
       res.gasUrl = this.defaultSettings.gasUrl;
       res.spreadsheetId = this.defaultSettings.spreadsheetId;
-      if (!res.fbApiKey || res.fbApiKey.trim() === '') {
-        res.fbApiKey = this.defaultSettings.fbApiKey;
-      }
-      if (!res.fbDatabaseUrl || res.fbDatabaseUrl.trim() === '') {
-        res.fbDatabaseUrl = this.defaultSettings.fbDatabaseUrl;
-      }
-      if (!res.fbProjectId || res.fbProjectId.trim() === '') {
-        res.fbProjectId = this.defaultSettings.fbProjectId;
-      }
       if (!res.kategoriTanpaKartu || res.kategoriTanpaKartu === 'Tidak membawa ID Card') {
         res.kategoriTanpaKartu = 'Tidak Membawa ID Card/Kartu Pelajar';
       }
