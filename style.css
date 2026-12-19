@@ -202,7 +202,7 @@ body {
   padding: 10px 24px;
   position: sticky;
   top: 0;
-  z-index: 40;
+  z-index: 100;
 }
 
 .header-left {
@@ -265,6 +265,8 @@ body {
   justify-content: flex-end;
   gap: 8px;
   flex: 1;
+  position: relative;
+  z-index: 10;
 }
 
 .status-indicator {
@@ -783,6 +785,9 @@ body {
   align-items: center;
   justify-content: center;
 }
+.btn-header-action > * {
+  pointer-events: none;
+}
 
 .result-details {
   flex: 1;
@@ -1278,6 +1283,9 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+.btn-header-action > * {
+  pointer-events: none;
 }
 .preview-name {
   font-size: 0.95rem;

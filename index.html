@@ -21,7 +21,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
 
-  <link rel="stylesheet" href="./style.css?v=3.15">
+  <link rel="stylesheet" href="./style.css?v=3.16">
 </head>
 
 <body>
@@ -92,10 +92,10 @@
         <span id="headerFirebaseStatus" class="status-indicator hidden" title="Status Realtime Database Firebase">
           ⚡ <span class="sync-label">Firebase: Live</span>
         </span>
-        <button id="btnSoundToggle" class="btn-header-action" title="Toggle Suara Beep">
+        <button type="button" id="btnSoundToggle" onclick="window.toggleSoundAction && window.toggleSoundAction()" class="btn-header-action" title="Toggle Suara Beep">
           <span id="soundStatusEmoji">🔊</span>
         </button>
-        <button id="btnOpenSettings" class="btn-header-action hidden" title="Pengaturan Sistem (Khusus Admin)">
+        <button type="button" id="btnOpenSettings" onclick="window.openSettingsAction && window.openSettingsAction()" class="btn-header-action hidden" title="Pengaturan Sistem (Khusus Admin)">
           ⚙️
         </button>
         <button id="btnLogout" class="btn-header-action btn-logout-action" title="Keluar / Ganti Petugas">
@@ -801,13 +801,13 @@
   <!-- Notification Toast Container -->
   <div id="toastContainer" class="toast-container"></div>
 
-  <!-- Scripts (v3.15 - Fitur Izin Keluar & Izin Masuk + Sheet izin_siswa) -->
-  <script src="./audio.js?v=3.15"></script>
-  <script src="./storage.js?v=3.15"></script>
-  <script src="./firebase-service.js?v=3.15"></script>
-  <script src="./sync-service.js?v=3.15"></script>
-  <script src="./scanner.js?v=3.15"></script>
-  <script src="./app.js?v=3.15"></script>
+  <!-- Scripts (v3.16 - Fix Sound & Settings Button Click) -->
+  <script src="./audio.js?v=3.16"></script>
+  <script src="./storage.js?v=3.16"></script>
+  <script src="./firebase-service.js?v=3.16"></script>
+  <script src="./sync-service.js?v=3.16"></script>
+  <script src="./scanner.js?v=3.16"></script>
+  <script src="./app.js?v=3.16"></script>
 </body>
 
 </html>

@@ -1509,12 +1509,13 @@ document.addEventListener('DOMContentLoaded', () => {
   window.syncService.startAutoSync();
 
   // --- 10. Sound Toggle ---
-  btnSoundToggle.addEventListener('click', () => {
+  window.toggleSoundAction = function() {
+    if (!window.soundEngine) return;
     const isNowOn = window.soundEngine.toggleSound();
     window.storageService.saveSettings({ soundEnabled: isNowOn });
-    soundStatusEmoji.textContent = isNowOn ? '🔊' : '🔇';
+    if (soundStatusEmoji) soundStatusEmoji.textContent = isNowOn ? '🔊' : '🔇';
     showToast(isNowOn ? 'Suara scanner diaktifkan' : 'Suara scanner dimatikan', 'info');
-  });
+  };
 
   // Search History
   searchHistoryInput.addEventListener('input', (e) => {
@@ -1799,16 +1800,16 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  btnOpenSettings.addEventListener('click', () => {
+  window.openSettingsAction = function() {
     const session = window.storageService.getGuardSession();
     if (session && session.role === 'admin') {
       applySettingsUI();
-      settingsModal.classList.remove('hidden');
+      if (settingsModal) settingsModal.classList.remove('hidden');
     } else {
       showToast('Akses ditolak: Menu Pengaturan hanya tersedia untuk akun Administrator.', 'error');
     }
-  });
-  btnCloseSettings.addEventListener('click', () => settingsModal.classList.add('hidden'));
+  };
+  if (btnCloseSettings) btnCloseSettings.addEventListener('click', () => settingsModal.classList.add('hidden'));
 
   // Helper untuk membersihkan dan mengekstrak ID Spreadsheet dari URL atau teks
   function extractSpreadsheetId(input) {
