@@ -21,7 +21,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
 
-  <link rel="stylesheet" href="./style.css?v=3.8">
+  <link rel="stylesheet" href="./style.css?v=3.15">
 </head>
 
 <body>
@@ -125,6 +125,16 @@
                 title="Klik untuk Presensi Keluar">
                 <span class="pill-icon">🌇</span>
                 <span class="pill-label">Keluar</span>
+              </button>
+              <button type="button" id="btnModeIzinKeluar" class="mode-pill-btn mode-izin-keluar"
+                title="Klik untuk Catat Izin Keluar Sekolah Sementara">
+                <span class="pill-icon">🚪</span>
+                <span class="pill-label">Izin Keluar</span>
+              </button>
+              <button type="button" id="btnModeIzinMasuk" class="mode-pill-btn mode-izin-masuk"
+                title="Klik untuk Catat Izin Masuk / Kembali ke Sekolah">
+                <span class="pill-icon">🔙</span>
+                <span class="pill-label">Izin Masuk</span>
               </button>
             </div>
           </div>
@@ -242,6 +252,10 @@
             <span class="summary-badge pulang" id="filterBadgePulang" onclick="window.setAttendanceCategoryFilter('pulang')" title="Klik untuk memfilter: Siswa Pulang"
               style="background: rgba(99, 102, 241, 0.15); color: #818cf8; border: 1px solid rgba(99, 102, 241, 0.3);" role="button" tabindex="0">
               🏠 <span id="countPulang">0</span>
+            </span>
+            <span class="summary-badge izin" id="filterBadgeIzin" onclick="window.setAttendanceCategoryFilter('izin')" title="Klik untuk memfilter: Izin Keluar / Masuk"
+              style="background: rgba(249, 115, 22, 0.15); color: #fb923c; border: 1px solid rgba(249, 115, 22, 0.35);" role="button" tabindex="0">
+              🚪 <span id="countIzin">0</span>
             </span>
             <span class="summary-badge without-card" id="filterBadgeWithoutCard" onclick="window.setAttendanceCategoryFilter('without_card')" title="Klik untuk memfilter: Tidak Bawa Kartu" role="button" tabindex="0">
               ⚠️ <span id="countWithoutCard">0</span>
@@ -787,13 +801,13 @@
   <!-- Notification Toast Container -->
   <div id="toastContainer" class="toast-container"></div>
 
-  <!-- Scripts (v3.14 - Fix Firebase merge overwriting syncedToGas flag) -->
-  <script src="./audio.js?v=3.14"></script>
-  <script src="./storage.js?v=3.14"></script>
-  <script src="./firebase-service.js?v=3.14"></script>
-  <script src="./sync-service.js?v=3.14"></script>
-  <script src="./scanner.js?v=3.14"></script>
-  <script src="./app.js?v=3.14"></script>
+  <!-- Scripts (v3.15 - Fitur Izin Keluar & Izin Masuk + Sheet izin_siswa) -->
+  <script src="./audio.js?v=3.15"></script>
+  <script src="./storage.js?v=3.15"></script>
+  <script src="./firebase-service.js?v=3.15"></script>
+  <script src="./sync-service.js?v=3.15"></script>
+  <script src="./scanner.js?v=3.15"></script>
+  <script src="./app.js?v=3.15"></script>
 </body>
 
 </html>
