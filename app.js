@@ -299,10 +299,28 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 3500);
   }
 
-  // --- 4. Global Filter Bridge ---
+  // --- 4. Global UI Action Bridges ---
   window.setAttendanceCategoryFilter = function(cat) {
     if (typeof handleFilterCategorySelect === 'function') {
       handleFilterCategorySelect(cat);
+    }
+  };
+
+  window.toggleSoundAction = function() {
+    if (!window.soundEngine) return;
+    const isNowOn = window.soundEngine.toggleSound();
+    window.storageService.saveSettings({ soundEnabled: isNowOn });
+    if (soundStatusEmoji) soundStatusEmoji.textContent = isNowOn ? '🔊' : '🔇';
+    showToast(isNowOn ? 'Suara scanner diaktifkan' : 'Suara scanner dimatikan', 'info');
+  };
+
+  window.openSettingsAction = function() {
+    const session = window.storageService.getGuardSession();
+    if (session && session.role === 'admin') {
+      if (typeof applySettingsUI === 'function') applySettingsUI();
+      if (settingsModal) settingsModal.classList.remove('hidden');
+    } else {
+      showToast('Akses ditolak: Menu Pengaturan hanya tersedia untuk akun Administrator.', 'error');
     }
   };
 
@@ -1489,14 +1507,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   window.syncService.startAutoSync();
 
-  // --- 10. Sound Toggle ---
-  window.toggleSoundAction = function() {
-    if (!window.soundEngine) return;
-    const isNowOn = window.soundEngine.toggleSound();
-    window.storageService.saveSettings({ soundEnabled: isNowOn });
-    if (soundStatusEmoji) soundStatusEmoji.textContent = isNowOn ? '🔊' : '🔇';
-    showToast(isNowOn ? 'Suara scanner diaktifkan' : 'Suara scanner dimatikan', 'info');
-  };
+  // --- 10. Sound Toggle (registered early in Section 4) ---
 
   // Search History
   searchHistoryInput.addEventListener('input', (e) => {
@@ -1781,15 +1792,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  window.openSettingsAction = function() {
-    const session = window.storageService.getGuardSession();
-    if (session && session.role === 'admin') {
-      applySettingsUI();
-      if (settingsModal) settingsModal.classList.remove('hidden');
-    } else {
-      showToast('Akses ditolak: Menu Pengaturan hanya tersedia untuk akun Administrator.', 'error');
-    }
-  };
+  // openSettingsAction registered early in Section 4
   if (btnCloseSettings) btnCloseSettings.addEventListener('click', () => settingsModal.classList.add('hidden'));
 
   // Helper untuk membersihkan dan mengekstrak ID Spreadsheet dari URL atau teks
