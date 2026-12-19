@@ -121,9 +121,6 @@ class SyncService {
 
           if (result.status === 'success' || result.success) {
             window.storageService.markGasSynced(idsToMark);
-            if (window.firebaseService && window.firebaseService.isConnected) {
-              window.firebaseService.markRecordsSyncedToGas(idsToMark);
-            }
             totalSynced += idsToMark.length;
           } else {
             console.warn('GAS responded with non-success:', result);
@@ -190,7 +187,7 @@ class SyncService {
         let getTimeoutId = null;
         if (typeof AbortController !== 'undefined') {
           const controller = new AbortController();
-          getTimeoutId = setTimeout(() => controller.abort(), 25000);
+          getTimeoutId = setTimeout(() => controller.abort(), 12000);
           getSignal = controller.signal;
         }
 
@@ -229,7 +226,7 @@ class SyncService {
       let postTimeoutId = null;
       if (typeof AbortController !== 'undefined') {
         const controller = new AbortController();
-        postTimeoutId = setTimeout(() => controller.abort(), 25000);
+        postTimeoutId = setTimeout(() => controller.abort(), 15000);
         postSignal = controller.signal;
       }
 
