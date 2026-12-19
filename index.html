@@ -792,8 +792,8 @@
       </div>
 
       <div class="modal-box-footer">
-        <button id="btnExportCsv" class="btn-secondary-action">📥 Download CSV Hari Ini</button>
-        <button id="btnSaveSettings" class="btn-primary-action">Simpan Pengaturan</button>
+        <button type="button" id="btnExportCsv" onclick="window.exportCsvAction && window.exportCsvAction()" class="btn-secondary-action">📥 Download CSV Hari Ini</button>
+        <button type="button" id="btnSaveSettings" onclick="window.saveSettingsAction && window.saveSettingsAction()" class="btn-primary-action">Simpan Pengaturan</button>
       </div>
     </div>
   </div>
@@ -801,13 +801,13 @@
   <!-- Notification Toast Container -->
   <div id="toastContainer" class="toast-container"></div>
 
-  <!-- Scripts (v3.19 - Direct Onclick Settings Tabs & Close Button) -->
-  <script src="./audio.js?v=3.19"></script>
-  <script src="./storage.js?v=3.19"></script>
-  <script src="./firebase-service.js?v=3.19"></script>
-  <script src="./sync-service.js?v=3.19"></script>
-  <script src="./scanner.js?v=3.19"></script>
-  <script src="./app.js?v=3.19"></script>
+  <!-- Scripts (v3.20 - Direct Onclick Save Settings & Export CSV) -->
+  <script src="./audio.js?v=3.20"></script>
+  <script src="./storage.js?v=3.20"></script>
+  <script src="./firebase-service.js?v=3.20"></script>
+  <script src="./sync-service.js?v=3.20"></script>
+  <script src="./scanner.js?v=3.20"></script>
+  <script src="./app.js?v=3.20"></script>
 </body>
 
 </html>
