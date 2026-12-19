@@ -338,6 +338,18 @@ document.addEventListener('DOMContentLoaded', () => {
     if (pane) pane.classList.add('active');
   };
 
+  window.saveSettingsAction = function() {
+    if (typeof handleSaveSettingsClick === 'function') {
+      return handleSaveSettingsClick();
+    }
+  };
+
+  window.exportCsvAction = function() {
+    if (typeof handleExportCsvClick === 'function') {
+      return handleExportCsvClick();
+    }
+  };
+
   // --- 5. Render Attendance List ---
   function renderAttendanceUI(filterQuery = '') {
     const records = window.storageService.getTodayRecords();
@@ -1830,7 +1842,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  btnSaveSettings.addEventListener('click', async () => {
+  async function handleSaveSettingsClick() {
     const rawSheetId = document.getElementById('cfgSpreadsheetId').value;
     const cleanSheetId = extractSpreadsheetId(rawSheetId);
     if (cleanSheetId !== rawSheetId) {
@@ -1907,7 +1919,7 @@ document.addEventListener('DOMContentLoaded', () => {
     } else {
       showToast('⚠️ Pengaturan tersimpan di browser, tetapi gagal menulis ke spreadsheet: ' + (res.message || 'Cek URL Web App'), 'error');
     }
-  });
+  }
 
   const btnTestVoice = document.getElementById('btnTestVoice');
   if (btnTestVoice) {
@@ -2045,7 +2057,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // Export CSV
-  btnExportCsv.addEventListener('click', () => {
+  function handleExportCsvClick() {
     const csv = window.storageService.exportTodayToCsv();
     if (!csv) {
       showToast('Belum ada data hadir hari ini untuk diekspor', 'warning');
@@ -2059,7 +2071,7 @@ document.addEventListener('DOMContentLoaded', () => {
     a.click();
     URL.revokeObjectURL(url);
     showToast('File CSV berhasil diunduh', 'success');
-  });
+  }
 
   // Tests
   btnTestGas.addEventListener('click', async () => {
